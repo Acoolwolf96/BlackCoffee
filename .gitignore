@@ -1,0 +1,14 @@
+# Virtual environment
+.venv/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+
+# IDE settings
+.idea/
+
+# Test and coverage files
+.pytest_cache/
+.coverage
+htmlcov/
