@@ -125,6 +125,8 @@ def test_ping_invalid_argument(cli, capsys):
 
     cli.client.ping.assert_not_called()
     assert "Usage: ping" in capsys.readouterr().out
+    assert cli.commands_succeeded == 0
+    assert cli.commands_failed == 0
 
 
 def test_ping_disconnected(cli, capsys):
@@ -135,6 +137,8 @@ def test_ping_disconnected(cli, capsys):
 
     cli.client.ping.assert_not_called()
     assert "Not connected" in capsys.readouterr().out
+    assert cli.commands_succeeded == 0
+    assert cli.commands_failed == 0
 
 @pytest.mark.parametrize(
     "name, metric_id, value, expected",
@@ -162,7 +166,8 @@ def test_get_metric_success(cli, capsys, name, metric_id, value, expected):
 def test_get_metric_failure(cli, capsys):
     cli.client.get_metric = Mock(
         side_effect=CommandExecutionError(
-            "Response reception", "Response receive timeout"
+            "Response reception", "Response receive timeout",
+            ack=GroundStationFrame(42, 1000, b""),
         )
     )
 
@@ -171,6 +176,7 @@ def test_get_metric_failure(cli, capsys):
     output = capsys.readouterr().out
 
     assert "[FAIL]" in output
+    assert "ACK received" in output
     assert "Response receive timeout" in output
     assert cli.commands_succeeded == 0
     assert cli.commands_failed == 1
@@ -184,6 +190,8 @@ def test_get_metric_invalid_argument(cli, capsys, argument):
 
     cli.client.get_metric.assert_not_called()
     assert "Usage: get_metric" in capsys.readouterr().out
+    assert cli.commands_succeeded == 0
+    assert cli.commands_failed == 0
 
 
 def test_get_metric_disconnected(cli, capsys):
@@ -194,6 +202,8 @@ def test_get_metric_disconnected(cli, capsys):
 
     cli.client.get_metric.assert_not_called()
     assert "Not connected" in capsys.readouterr().out
+    assert cli.commands_succeeded == 0
+    assert cli.commands_failed == 0
 
 def test_satellite_error(cli, capsys):
     result = make_result()
@@ -283,4 +293,16 @@ def test_exit(cli, command):
 
     assert result is True
     cli.client.transport.disconnect.assert_called_once()
+
+@pytest.mark.parametrize("command", ["connect", "disconnect", "exit"])
+def test_invalid_connection_command_argument(cli, capsys, command):
+    cli.client.transport.connected = command != "connect"
+
+    result = cli.onecmd(f"{command} invalid")
+
+    cli.client.transport.connect.assert_not_called()
+    cli.client.transport.disconnect.assert_not_called()
+
+    assert f"Usage: {command}" in capsys.readouterr().out
+    assert not result
 

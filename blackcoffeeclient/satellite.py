@@ -116,7 +116,7 @@ def decode_pong(packet: bytes) -> int:
 
     return int.from_bytes(payload, byteorder="little")
 
-def decode_metric_response(packet: bytes,) -> tuple[int, MetricID, int | float]:
+def decode_metric_response(packet: bytes) -> tuple[int, MetricID, int | float]:
     """Validate and decode a satellite metric response"""
     packet_type, payload = decode_packet(packet)
 

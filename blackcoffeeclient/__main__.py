@@ -3,12 +3,11 @@
 
 import argparse
 
-from blackcoffeeclient import transport
-from blackcoffeeclient.cli import BlackCoffeeCLI, GREEN, RED
+
+from blackcoffeeclient.cli import BlackCoffeeCLI
 from blackcoffeeclient.client import CommandClient
 from blackcoffeeclient.transport import (
 TCPTransport,
-TransportError,
 DEFAULT_HOST,
 COMMAND_PORT,
 ACK_PORT,
@@ -29,6 +28,10 @@ def main() -> None:
 
     args = parser.parse_args()
 
+    for port in (args.command_port, args.ack_port, args.response_port):
+        if not 1 <= port <= 65535:
+            parser.error("Port number must be between 1 and 65535")
+
     transport = TCPTransport(
         host=args.host,
         command_port=args.command_port,
@@ -40,14 +43,8 @@ def main() -> None:
     cli = BlackCoffeeCLI(client)
 
     try:
-        try:
-            transport.connect()
-            print(cli._color("[ OK ]", GREEN), "All three channels connected")
-        except TransportError as exc:
-            print(cli._color("[FAIL]", RED), str(exc))
-
+        cli.do_connect("")
         cli.cmdloop()
-
     except KeyboardInterrupt:
         print("\nExiting BlackCoffee...")
 

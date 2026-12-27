@@ -100,7 +100,7 @@ class TCPTransport:
             raise
 
     def disconnect(self) -> None:
-        """Close all TCP connection and rest their state."""
+        """Close all TCP connection and reset their state."""
         for attribute in (
             "command_socket",
             "ack_socket",

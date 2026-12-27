@@ -43,7 +43,7 @@ class ReceivedMessage:
 
 def classify_message(frame: GroundStationFrame) -> ReceivedMessage:
     """Validate and classify an incoming satellite message"""
-    packet_type, _, = decode_packet(frame.payload)
+    packet_type, _ = decode_packet(frame.payload)
 
     if packet_type == PacketType.PONG:
         return ReceivedMessage(

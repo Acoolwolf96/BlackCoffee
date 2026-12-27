@@ -4,7 +4,6 @@ import cmd
 import os
 import sys
 
-from blackcoffeeclient import transport
 from blackcoffeeclient.client import (
     CommandClient, CommandResult, CommandExecutionError
 )
@@ -73,6 +72,9 @@ class BlackCoffeeCLI(cmd.Cmd):
 
     def do_exit(self, arg: str) -> bool:
         """Disconnect and exit the application"""
+        if arg.strip():
+            print("Usage: exit")
+            return False
         self.client.transport.disconnect()
         print("Disconnected")
         return True
@@ -84,6 +86,9 @@ class BlackCoffeeCLI(cmd.Cmd):
 
     def do_connect(self, arg: str) -> None:
         """Establish all three TCP connections"""
+        if arg.strip():
+            print("Usage: connect")
+            return
         if self.client.transport.connected:
             print(self._color("Already connected.", YELLOW))
             return
@@ -96,6 +101,9 @@ class BlackCoffeeCLI(cmd.Cmd):
 
     def do_disconnect(self, arg: str) -> None:
         """Close all three TCP connections"""
+        if arg.strip():
+            print("Usage: disconnect")
+            return
         if not self.client.transport.connected:
             print(self._color("Already disconnected.", YELLOW))
             return
@@ -123,7 +131,7 @@ class BlackCoffeeCLI(cmd.Cmd):
         print(self._color("[FAIL]", RED), str(error))
 
         if error.ack is not None:
-            print(self._color("[ OK ]", GREEN), "Ack received")
+            print(self._color("[ OK ]", GREEN), "ACK received")
 
         if not self.client.transport.connected:
             print(self._color("[INFO]", BLUE), "Disconnected")

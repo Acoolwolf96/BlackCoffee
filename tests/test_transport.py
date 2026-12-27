@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, patch, call
 
 from blackcoffeeclient.ground_station import (
 GroundStationProtocolError, encode_frame,
@@ -28,6 +28,16 @@ class TestConnectionManagement(unittest.TestCase):
 
         self.assertTrue(self.transport.connected)
         self.assertEqual(mock_connect.call_count, 3)
+
+        mock_connect.assert_has_calls(
+            [
+            call(("127.0.0.1", 5001), timeout=3.0),
+            call(("127.0.0.1", 5002), timeout=3.0),
+            call(("127.0.0.1", 5003), timeout=3.0),
+            ],
+            any_order=True,
+
+        )
 
     @patch("blackcoffeeclient.transport.socket.create_connection")
     def test_connection_refused(self, mock_connect):
@@ -217,6 +227,11 @@ class TestFrameReception(unittest.TestCase):
             self.transport.receive_response(), frame
         )
 
+        self.assertEqual(
+            self.response_socket.recv.call_args_list,
+            [call(17), call(12), call(4), call(12), call(7)],
+        )
+
     def test_consecutive_frames(self):
         first = encode_frame(42, 1000, b"")
         second = encode_frame(43, 2000, b"")
@@ -230,6 +245,11 @@ class TestFrameReception(unittest.TestCase):
 
         self.assertEqual(self.transport.receive_ack(), first)
         self.assertEqual(self.transport.receive_ack(), second)
+
+        self.assertEqual(
+            self.ack_socket.recv.call_args_list,
+            [call(17),call(4),call(17),call(4)],
+        )
 
     def test_receive_when_disconnected(self):
         self.transport.disconnect()

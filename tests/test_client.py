@@ -494,3 +494,24 @@ class TestCommandExecution(unittest.TestCase):
         self.assertGreaterEqual(
             result.total_elapsed_ms, result.ack_elapsed_ms
         )
+
+
+    def test_invalid_response_crc(self):
+        frame = bytearray(
+            encode_frame(1, 1500, self.pong)
+        )
+        frame[-1] ^= 0x01
+
+        self.transport.receive_response.return_value = bytes(frame)
+
+        with self.assertRaises(CommandExecutionError) as context:
+            self.client.ping()
+
+        self.assertEqual(
+            context.exception.stage, "Response reception"
+        )
+        self.assertIn("CRC32 mismatch", str(context.exception))
+        self.assertIsNotNone(context.exception.ack)
+        self.assertEqual(context.exception.ack.sequence, 42)
+
+        self.transport.disconnect.assert_called_once()

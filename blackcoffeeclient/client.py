@@ -65,7 +65,10 @@ class CommandResult:
     @property
     def success(self) -> bool:
         """Indicate if the command was successful"""
-        return self.response.kind != MessageKind.ERROR
+        return self.response.kind in (
+            MessageKind.PONG,
+            MessageKind.METRIC_RESPONSE,
+        )
 
 class CommandExecutionError(RuntimeError):
     """Indicate a failure during command execution"""
