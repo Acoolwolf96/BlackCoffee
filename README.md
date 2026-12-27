@@ -51,7 +51,7 @@ docker run --rm -it --network host blackcoffee:1.0
 ## CLI commands
 
 | Command | Description |
-
+|---|---|
 | `help` | List available commands |
 | `connect` | Establish connections |
 | `ping` | Send a PING command |
