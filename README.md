@@ -1,12 +1,5 @@
 # BlackCoffee
 
-## Features
-
-- PING and GET_METRIC commands.
-- Binary packet and frame validation.
-- TCP connection management and error handling.
-- Communication statistics and additional message inspection.
-
 ## Prerequisites
 
 - Linux.
