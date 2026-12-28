@@ -27,6 +27,11 @@ To view the available connection arguments:
 python -m blackcoffeeclient --help
 ```
 
+To list available commands from within the CLI
+```
+help
+```
+
 ## Optional: Run with Docker
 
 Build the application image:
